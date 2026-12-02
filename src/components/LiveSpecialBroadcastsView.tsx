@@ -34,6 +34,7 @@ interface LiveSpecialBroadcastsViewProps {
   onToggleSave: (videoId: string, e: React.MouseEvent) => void;
   onSelectChannel: (channelId: string) => void;
   onActiveLiveStreamsChange?: (liveVideos: KingdomVideo[]) => void;
+  externalSearchQuery?: string;
 }
 
 type ScheduleFilterTab = 'all' | 'daily_prayer' | 'sunday_services' | 'midweek_vigils';
@@ -390,10 +391,20 @@ export const LiveSpecialBroadcastsView: React.FC<LiveSpecialBroadcastsViewProps>
   onToggleSave,
   onSelectChannel,
   onActiveLiveStreamsChange,
+  externalSearchQuery = '',
 }) => {
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
   const [scheduleTab, setScheduleTab] = useState<ScheduleFilterTab>('all');
   const [searchQuery, setSearchQuery] = useState('');
+
+  useEffect(() => {
+    if (externalSearchQuery !== undefined) {
+      setSearchQuery(externalSearchQuery);
+      if (externalSearchQuery.trim().length >= 2) {
+        searchGlobalActiveLiveStreams(externalSearchQuery.trim());
+      }
+    }
+  }, [externalSearchQuery]);
   const [liveStreamsRaw, setLiveStreamsRaw] = useState<RealTimeLiveStreamItem[]>([]);
   const [loadingLive, setLoadingLive] = useState<boolean>(true);
   const [remoteSearchedLiveRaw, setRemoteSearchedLiveRaw] = useState<RealTimeLiveStreamItem[]>([]);
@@ -857,6 +868,38 @@ export const LiveSpecialBroadcastsView: React.FC<LiveSpecialBroadcastsViewProps>
           <form
             onSubmit={(e) => {
               e.preventDefault();
+              const term = searchQuery.trim();
+              const lower = term.toLowerCase();
+
+              if (
+                /\b(movie|movies|film|films|cinema|drama|dramas|mount zion)\b/i.test(lower) &&
+                !/\b(live|sermon|music|song|prayer)\b/i.test(lower)
+              ) {
+                const navBtn = document.querySelector('button[title*="Movies"]') || document.getElementById('nav-btn-movies');
+                if (navBtn && navBtn instanceof HTMLElement) {
+                  navBtn.click();
+                } else {
+                  window.location.hash = '#movies';
+                  window.location.reload();
+                }
+                return;
+              }
+
+              if (
+                /\b(category|categories|music|sermon|sermons|teaching|teachings|marriage|relationship|worship|praise)\b/i.test(
+                  lower
+                )
+              ) {
+                const navBtn = document.querySelector('button[title*="Categories"]') || document.getElementById('nav-btn-categories');
+                if (navBtn && navBtn instanceof HTMLElement) {
+                  navBtn.click();
+                } else {
+                  window.location.hash = '#categories';
+                  window.location.reload();
+                }
+                return;
+              }
+
               searchGlobalActiveLiveStreams(searchQuery);
             }}
             className="flex items-center gap-2"

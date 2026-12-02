@@ -23,6 +23,7 @@ interface GlobalChristianSearchSectionProps {
   compact?: boolean;
   moviesOnly?: boolean;
   externalSearchRequest?: { query: string; nonce: number } | null;
+  onNavigateView?: (view: 'movies' | 'categories') => void;
 }
 
 const MOVIE_CATEGORY_SLUGS = new Set([
@@ -126,6 +127,7 @@ export const GlobalChristianSearchSection: React.FC<GlobalChristianSearchSection
   initialCategoryScope = 'all',
   moviesOnly = false,
   externalSearchRequest = null,
+  onNavigateView,
 }) => {
   const isMoviesMode = moviesOnly || initialCategoryScope.startsWith('movies');
   const [query, setQuery] = useState('');
@@ -232,6 +234,27 @@ export const GlobalChristianSearchSection: React.FC<GlobalChristianSearchSection
 
   const executeGlobalSearch = async (searchPhrase: string, scopeOverride?: string) => {
     const clean = searchPhrase.trim();
+    const lower = clean.toLowerCase();
+
+    // Smart Navigation Redirection based on user query intent
+    if (onNavigateView) {
+      if (
+        /\b(movie|movies|film|films|cinema|drama|dramas|mount zion)\b/i.test(lower) &&
+        !/\b(live|sermon|music|song|prayer)\b/i.test(lower)
+      ) {
+        onNavigateView('movies');
+        return;
+      }
+      if (
+        /\b(category|categories|music|sermon|sermons|teaching|teachings|marriage|relationship|worship|praise)\b/i.test(
+          lower
+        )
+      ) {
+        onNavigateView('categories');
+        return;
+      }
+    }
+
     const rawScope = scopeOverride ?? categoryScope;
     const activeScope = isMoviesMode
       ? rawScope.startsWith('movies')

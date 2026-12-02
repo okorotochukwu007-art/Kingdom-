@@ -297,6 +297,7 @@ export default function App() {
   const [activeVideo, setActiveVideo] = useState<KingdomVideo | null>(null);
   const [isPlayerMinimized, setIsPlayerMinimized] = useState(false);
   const [activeLiveStreams, setActiveLiveStreams] = useState<KingdomVideo[]>([]);
+  const [topLiveSearchQuery, setTopLiveSearchQuery] = useState('');
   const pendingDeepLinkIdRef = React.useRef<string | null>(
     typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('v') : null
   );
@@ -1410,6 +1411,70 @@ export default function App() {
         {/* 1. STREAMING HOMEPAGE */}
         {activeView === 'streaming' && (
           <div className="flex flex-col gap-6 sm:gap-10 pb-12 sm:pb-16">
+            {/* BIG PROMINENT LIVE STREAM SEARCH BAR AT THE VERY TOP OF THE BANNER */}
+            <div className="max-w-[1440px] w-full mx-auto px-4 sm:px-8 pt-4">
+              <div className="p-4 sm:p-5 rounded-2xl bg-zinc-900/95 border-2 border-amber-500/60 shadow-[0_0_30px_rgba(245,158,11,0.25)] flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div className="flex items-center gap-3 w-full sm:w-auto">
+                  <div className="w-10 h-10 rounded-xl bg-red-600 text-white flex items-center justify-center shrink-0 shadow-lg">
+                    <Radio className="w-5 h-5 animate-pulse" />
+                  </div>
+                  <div>
+                    <h3 className="text-sm sm:text-base font-bold text-white">
+                      Live Broadcast Search &amp; Discovery
+                    </h3>
+                    <p className="text-xs text-zinc-400">
+                      Search active Christian live streams inside &amp; outside the app
+                    </p>
+                  </div>
+                </div>
+
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    const inputEl = e.currentTarget.querySelector('input') as HTMLInputElement;
+                    const val = inputEl?.value?.trim() || '';
+                    if (val) {
+                      setTopLiveSearchQuery(val);
+                      const target = document.getElementById('live-broadcasts-section');
+                      if (target) {
+                        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                      }
+                    }
+                  }}
+                  className="w-full sm:w-auto flex-1 max-w-xl flex items-center gap-2"
+                >
+                  <div className="relative flex-1">
+                    <Search className="w-4 h-4 text-amber-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="text"
+                      placeholder="Search any active Christian live stream outside app..."
+                      defaultValue={topLiveSearchQuery}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          const val = (e.target as HTMLInputElement).value.trim();
+                          if (val) {
+                            setTopLiveSearchQuery(val);
+                            const target = document.getElementById('live-broadcasts-section');
+                            if (target) {
+                              target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                            }
+                          }
+                        }
+                      }}
+                      className="w-full pl-10 pr-4 py-3.5 rounded-xl bg-black border border-zinc-700 text-sm sm:text-base text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:border-amber-400"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    className="px-6 py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-sm transition-all whitespace-nowrap shadow-lg shrink-0"
+                  >
+                    Search Outside App
+                  </button>
+                </form>
+              </div>
+            </div>
+
             {/* CINEMATIC HERO SPOTLIGHT (CRYSTAL-CLEAR HD BACKDROP ON MOBILE & DESKTOP) */}
             <section className="relative w-full min-h-[410px] sm:min-h-[470px] lg:min-h-[540px] border-b border-zinc-800/80 flex items-end overflow-hidden bg-[#09090B]">
               <img
@@ -1641,6 +1706,7 @@ export default function App() {
                   onToggleSave={handleToggleSaveVideo}
                   onSelectChannel={openChannelCatalog}
                   onActiveLiveStreamsChange={setActiveLiveStreams}
+                  externalSearchQuery={topLiveSearchQuery}
                 />
               </div>
 
