@@ -33,6 +33,7 @@ import { GlobalChristianSearchSection } from './components/GlobalChristianSearch
 import { VideoCard } from './components/VideoCard.tsx';
 import { WorshipPraiseSanctuaryView } from './components/WorshipPraiseSanctuaryView.tsx';
 import { NonStopWorshipAudioStrip } from './components/NonStopWorshipAudioStrip.tsx';
+import { MajorProgramsAwarenessBanner } from './components/MajorProgramsAwarenessBanner.tsx';
 import { YouTubePlayerModal } from './components/YouTubePlayerModal.tsx';
 import { PWAInstallButton } from './components/PWAInstallButton.tsx';
 import { getActiveUserSession, logoutUser } from './utils/authService.ts';
@@ -1557,12 +1558,19 @@ export default function App() {
                         <button
                           key={cand.id}
                           type="button"
-                          onClick={() => setHeroIndex(idx)}
+                          onClick={() => {
+                            if (idx === heroIndex) {
+                              handleRequestPlayVideo(cand);
+                            } else {
+                              setHeroIndex(idx);
+                            }
+                          }}
                           className={`min-w-[220px] lg:min-w-0 lg:w-full text-left p-2 rounded-xl transition-colors flex items-center gap-2.5 shrink-0 ${
                             idx === heroIndex
                               ? 'bg-amber-500/25 border border-amber-400/60 shadow-lg'
                               : 'bg-black/75 lg:bg-transparent hover:bg-zinc-900/70 border border-white/10 lg:border-transparent'
                           }`}
+                          title={idx === heroIndex ? 'Click again to Watch Live Now' : 'Switch to this live broadcast'}
                         >
                           <div className="relative w-12 sm:w-14 aspect-video rounded-md overflow-hidden bg-zinc-900 shrink-0">
                             <img
@@ -1609,28 +1617,32 @@ export default function App() {
                 (All other videos live strictly inside their fitting Categories)
             ================================================================ */}
             <section className="max-w-[1440px] w-full mx-auto px-4 sm:px-8 flex flex-col gap-6 sm:gap-8">
-              {/* 0. NON-STOP WORSHIP & PRAISE AUDIO MIX (Mobile-first, 1-tap play + mood pills + swipeable artists + external song search) */}
-              <NonStopWorshipAudioStrip
-                videos={videos}
-                channels={channels}
+              {/* 0. MAJOR UPCOMING CONVENTIONS & PROGRAMMES AWARENESS BANNER */}
+              <MajorProgramsAwarenessBanner
+                activeLiveStreams={activeLiveStreams}
                 onSelectVideo={handleRequestPlayVideo}
-                onOpenWorshipSanctuary={() => openCategoryExplorer('music')}
-                onOpenCategorySearch={(query, slug) => {
-                  setSelectedCategorySlug(slug);
-                  switchView('categories');
+                onExploreLiveSchedule={() => {
+                  const target = document.getElementById('live-broadcasts-section');
+                  if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  } else {
+                    window.scrollTo({ top: 750, behavior: 'smooth' });
+                  }
                 }}
               />
 
               {/* 1. LIVE SERVICE COUNTDOWN, DAILY PRAYER SCHEDULE & LIVE BROADCASTS */}
-              <LiveSpecialBroadcastsView
-                videos={streamingVideos}
-                channels={channels}
-                savedVideoIds={savedVideoIds}
-                onSelectVideo={handleRequestPlayVideo}
-                onToggleSave={handleToggleSaveVideo}
-                onSelectChannel={openChannelCatalog}
-                onActiveLiveStreamsChange={setActiveLiveStreams}
-              />
+              <div id="live-broadcasts-section" className="scroll-mt-20">
+                <LiveSpecialBroadcastsView
+                  videos={streamingVideos}
+                  channels={channels}
+                  savedVideoIds={savedVideoIds}
+                  onSelectVideo={handleRequestPlayVideo}
+                  onToggleSave={handleToggleSaveVideo}
+                  onSelectChannel={openChannelCatalog}
+                  onActiveLiveStreamsChange={setActiveLiveStreams}
+                />
+              </div>
 
               {/* 2. CONTINUE WATCHING (Works automatically for both Guests & Signed-In Members) */}
               {watchHistory.length > 0 && (

@@ -88,7 +88,7 @@ export const FEATURED_PASTORS_REGISTRY: FeaturedPastorChannelConfig[] = [
     id: 'featured-david-oyedepo',
     pastorName: 'Bishop David Oyedepo',
     ministryName: 'Living Faith Church Worldwide',
-    programmeName: 'Winners Chapel',
+    programmeName: 'Winners Chapel · Shiloh',
     youtubeChannelIds: ['UCyUKtrMdDilf74SPkCCKKtw'],
     matchedKingdomChannelId: 'ch-oyedepo-lfc',
     isNigerian: true,
@@ -106,13 +106,31 @@ export const FEATURED_PASTORS_REGISTRY: FeaturedPastorChannelConfig[] = [
     id: 'featured-ea-adeboye',
     pastorName: 'Pastor E.A. Adeboye',
     ministryName: 'The Redeemed Christian Church of God',
-    programmeName: 'RCCG',
+    programmeName: 'RCCG · Holy Ghost Congress',
     youtubeChannelIds: [
       'UCHp4qCAPmz7-5BJ601FDFnA',
       'UCZMSEwiLNbwbs_e25dZQhhg',
       'UCbgM7xAXYYB6eX_CipYlTQw',
     ],
     matchedKingdomChannelId: 'ch-dove-tv-rccg',
+    isNigerian: true,
+  },
+  {
+    id: 'featured-paul-adefarasin-experience',
+    pastorName: 'Pastor Paul Adefarasin',
+    ministryName: 'House on the Rock',
+    programmeName: 'The Experience Lagos',
+    youtubeChannelIds: ['UCGRJJLexzrDWInPOycF89DQ', 'UC84O9A5CsKVe5-7hbjE2gqw'],
+    matchedKingdomChannelId: null,
+    isNigerian: true,
+  },
+  {
+    id: 'featured-unusual-praise',
+    pastorName: 'Catholic Church of Divine Mercy',
+    ministryName: 'Unusual Praise Foundation',
+    programmeName: 'Unusual Praise',
+    youtubeChannelIds: ['UCCsJ_n9IOh4uHMlATBzdkXA'],
+    matchedKingdomChannelId: null,
     isNigerian: true,
   },
   {
@@ -137,9 +155,36 @@ export const FEATURED_PASTORS_REGISTRY: FeaturedPastorChannelConfig[] = [
     id: 'featured-paul-enenche',
     pastorName: 'Pastor Paul Enenche',
     ministryName: 'Dunamis International Gospel Centre',
-    programmeName: 'Dunamis International',
+    programmeName: 'Dunamis · One Million Man Worship',
     youtubeChannelIds: ['UCtLlKV4vUqcxezKOoeILs5Q'],
     matchedKingdomChannelId: 'ch-dunamis-enenche',
+    isNigerian: true,
+  },
+  {
+    id: 'featured-bolaji-idowu',
+    pastorName: 'Pastor Bolaji Idowu',
+    ministryName: 'Harvesters International Christian Centre',
+    programmeName: 'Next Level Prayers (NLP)',
+    youtubeChannelIds: ['UCALuqr8BQi_djTbgEL5yeGA'],
+    matchedKingdomChannelId: 'ch-harvesters-bolaji',
+    isNigerian: true,
+  },
+  {
+    id: 'featured-poju-oyemade',
+    pastorName: 'Pastor Poju Oyemade',
+    ministryName: 'The Covenant Nation',
+    programmeName: 'The Covenant Nation Live',
+    youtubeChannelIds: ['UCsVBRhKh9spV-YPTub0KcxQ'],
+    matchedKingdomChannelId: 'ch-covenant-nation',
+    isNigerian: true,
+  },
+  {
+    id: 'featured-david-ibiyeomie',
+    pastorName: 'Pastor David Ibiyeomie',
+    ministryName: 'Salvation Ministries',
+    programmeName: 'Salvation Ministries Live',
+    youtubeChannelIds: ['UCH7KHtVTI91GcN6yuwvaFvQ'],
+    matchedKingdomChannelId: 'ch-ibiyeomie-sm',
     isNigerian: true,
   },
   {
@@ -198,6 +243,7 @@ const KNOWN_CHANNEL_MAP: Record<string, string> = {
 
 const LIVE_SEARCH_QUERIES = [
   'nsppd live OR dunamis live OR rccg live OR koinonia live OR winners chapel live',
+  'the experience lagos live OR shiloh 2026 live OR holy ghost congress live OR unusual praise live OR one million man worship live',
   'pastor jerry eze live OR apostle joshua selman live OR nathaniel bassey live OR bishop oyedepo live',
   'christian church service live OR gospel worship live stream OR 24/7 prayer altar live',
 ];
@@ -323,6 +369,21 @@ const CHRISTIAN_LIVE_WHITELIST_KEYWORDS = [
   'lakewood',
   'potter',
   'kicc',
+  'shiloh',
+  'holy ghost congress',
+  'holy ghost service',
+  'the experience',
+  'house on the rock',
+  'paul adefarasin',
+  'unusual praise',
+  'one million man worship',
+  'crossover',
+  'watch night',
+  'dominion city',
+  'daystar',
+  'dunsin oyekan',
+  'mercy chinwo',
+  'moses bliss',
 ];
 
 const EXTRA_SECULAR_LIVE_BLOCK_TERMS = [
@@ -741,8 +802,23 @@ async function checkAllFeaturedPastorChannels(): Promise<RealTimeLiveStreamItem[
   return Array.from(byVideoId.values());
 }
 
+const TIER_1_MAJOR_EVENT_PATTERN =
+  /\b(the experience|experience 21|shiloh|holy ghost congress|holy ghost service|unusual praise|one million man worship|nsppd|hallelujah challenge|crossover|watch\s?night)\b/i;
+
+function isTier1MajorEventBroadcast(item: RealTimeLiveStreamItem): boolean {
+  const haystack = `${item.title || ''} ${item.programmeName || ''} ${item.channelTitle || ''}`;
+  return Boolean(item.isFeaturedPastor) && TIER_1_MAJOR_EVENT_PATTERN.test(haystack);
+}
+
 function sortLiveBroadcasts(items: RealTimeLiveStreamItem[]): RealTimeLiveStreamItem[] {
   return [...items].sort((a, b) => {
+    // 0. Active Tier 1 major national/global Christian programmes always take the #1 Home Hero Spotlight
+    const aTier1 = isTier1MajorEventBroadcast(a);
+    const bTier1 = isTier1MajorEventBroadcast(b);
+    if (aTier1 !== bTier1) {
+      return aTier1 ? -1 : 1;
+    }
+
     // 1. Featured official pastors always surface first on the homepage stream
     if (Boolean(a.isFeaturedPastor) !== Boolean(b.isFeaturedPastor)) {
       return a.isFeaturedPastor ? -1 : 1;

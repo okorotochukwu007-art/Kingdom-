@@ -697,7 +697,6 @@ export const YouTubePlayerModal: React.FC<YouTubePlayerModalProps> = ({
         hl: 'en',
         playsinline: '1',
         start: String(startSec),
-        origin: window.location.origin,
       });
       if (getDataSaverStatus().isDataSaverActive) {
         embedParams.set('vq', 'medium');
@@ -796,8 +795,6 @@ export const YouTubePlayerModal: React.FC<YouTubePlayerModalProps> = ({
             cc_lang_pref: 'en',
             hl: 'en',
             enablejsapi: 1,
-            origin: window.location.origin,
-            widget_referrer: window.location.origin,
             start: startSec,
           },
           events: {
@@ -1595,14 +1592,14 @@ export const YouTubePlayerModal: React.FC<YouTubePlayerModalProps> = ({
                     }
                     className={
                       isNativeFullscreen && !isMinimized
-                        ? `relative shrink-0 mx-auto my-auto overflow-hidden ${directTouchPassthrough ? 'pointer-events-auto' : 'pointer-events-none'}`
-                        : `absolute inset-0 w-full h-full overflow-hidden ${directTouchPassthrough ? 'pointer-events-auto' : 'pointer-events-none'}`
+                        ? 'relative shrink-0 mx-auto my-auto overflow-hidden pointer-events-auto'
+                        : 'absolute inset-0 w-full h-full overflow-hidden pointer-events-auto'
                     }
                   >
                     <div
                       id="kp-player-stage"
                       ref={playerContainerRef}
-                      className={`w-full h-full ${directTouchPassthrough ? 'pointer-events-auto' : 'pointer-events-none'}`}
+                      className="w-full h-full pointer-events-auto"
                     />
 
                     {/* KINGDOM+ Startup / Buffering Curtain: Hides external player intro banner briefly once active */}
@@ -1644,45 +1641,7 @@ export const YouTubePlayerModal: React.FC<YouTubePlayerModalProps> = ({
                   </div>
                 )}
 
-                {/* DIRECT TOUCH MODE TOP-CORNER PILLS (Does NOT block tapping center of video!) */}
-                {!playerError && directTouchPassthrough && !isMinimized && (
-                  <div className="absolute top-2.5 inset-x-2.5 z-20 flex items-center justify-between gap-2 pointer-events-none">
-                    <div className="flex items-center gap-1.5 pointer-events-auto">
-                      {autoplayMutedNotice && isMuted && (
-                        <button
-                          type="button"
-                          onClick={toggleMute}
-                          className="px-2.5 py-1.5 rounded-full bg-amber-500 text-zinc-950 text-[11px] font-bold flex items-center gap-1 shadow-lg"
-                        >
-                          <VolumeX className="w-3.5 h-3.5" />
-                          <span>Tap for Sound</span>
-                        </button>
-                      )}
-                    </div>
-                    <div className="flex items-center gap-1.5 pointer-events-auto">
-                      <button
-                        type="button"
-                        onClick={toggleCaptions}
-                        className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border flex items-center gap-1 min-h-[34px] ${
-                          captionsEnabled
-                            ? 'bg-amber-500 text-zinc-950 border-amber-400'
-                            : 'bg-black/80 text-zinc-200 border-zinc-700/80'
-                        }`}
-                      >
-                        <Subtitles className="w-3.5 h-3.5" />
-                        <span>CC</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={toggleNativeFullscreen}
-                        className="px-2.5 py-1.5 rounded-lg bg-black/80 text-amber-400 border border-zinc-700/80 text-[11px] font-semibold flex items-center gap-1 min-h-[34px]"
-                      >
-                        {isNativeFullscreen ? <Minimize className="w-3.5 h-3.5" /> : <Maximize className="w-3.5 h-3.5" />}
-                        <span>{isNativeFullscreen ? 'Exit' : 'Full Screen'}</span>
-                      </button>
-                    </div>
-                  </div>
-                )}
+
 
                 {/* NATIVE KINGDOM+ TOUCH, DOUBLE-TAP SEEK & FULLSCREEN HUD SHIELD */}
                 {!playerError && !directTouchPassthrough && (
