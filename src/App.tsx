@@ -1469,7 +1469,7 @@ export default function App() {
                     type="submit"
                     className="px-6 py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-sm transition-all whitespace-nowrap shadow-lg shrink-0"
                   >
-                    Search Outside App
+                    Search Broadcast
                   </button>
                 </form>
               </div>
