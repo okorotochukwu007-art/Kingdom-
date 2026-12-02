@@ -824,7 +824,7 @@ function sortLiveBroadcasts(items: RealTimeLiveStreamItem[]): RealTimeLiveStream
       return a.isFeaturedPastor ? -1 : 1;
     }
 
-    // 2. When reliable concurrent viewer counts are available, prioritize highest viewers first
+    // 2. When both are featured (or both not), prioritize highest concurrent viewer count first
     const aHasCount = typeof a.watchingCount === 'number' && a.watchingCount > 0;
     const bHasCount = typeof b.watchingCount === 'number' && b.watchingCount > 0;
     if (aHasCount && bHasCount && a.watchingCount !== b.watchingCount) {
