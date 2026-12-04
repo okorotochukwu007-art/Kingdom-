@@ -281,75 +281,86 @@ export const ChristianMoviesView: React.FC<ChristianMoviesViewProps> = ({
     }, 80);
   };
 
+  const [bannerAudioMuted, setBannerAudioMuted] = useState(true);
+
   return (
     <div className="flex flex-col gap-12 pb-16">
       {/* ====================================================================
-          CHRISTIAN MOVIES & BIBLE CINEMA HERO SPOTLIGHT (LIVE TRENDING & NEW RELEASES BANNER)
+          FAITHSTREAM-STYLE CINEMATIC MOVIE HERO SPOTLIGHT (EMBEDDED TRAILER AUTOPLAY & PERSISTENT SEARCH)
       ==================================================================== */}
       <section
         onMouseEnter={() => setHeroPaused(true)}
         onMouseLeave={() => setHeroPaused(false)}
-        className="relative w-full min-h-[410px] sm:min-h-[470px] lg:min-h-[520px] border-b border-zinc-800/80 flex items-end overflow-hidden bg-[#09090B]"
+        className="relative w-full min-h-[480px] sm:min-h-[560px] lg:min-h-[640px] border-b border-zinc-800/80 flex items-end overflow-hidden bg-[#09090B]"
       >
-        <img
-          src={
-            currentHero
-              ? getOptimizedThumbnailUrl(currentHero, isDataSaverActive, 'hero')
-              : '/src/assets/images/worship_acoustic_hall_1794402597118.jpg'
-          }
-          alt={currentHero ? currentHero.title : 'KINGDOM+ Christian Movies'}
-          referrerPolicy="no-referrer"
-          onError={(e) => {
-            const target = e.currentTarget;
-            if (currentHero && target.src !== currentHero.thumbnail_high_url) {
-              target.src = currentHero.thumbnail_high_url;
-            } else {
-              target.src = '/src/assets/images/worship_acoustic_hall_1794402597118.jpg';
-            }
-          }}
-          className="absolute inset-0 w-full h-full object-cover object-center opacity-95 sm:opacity-85 transition-opacity duration-500"
-        />
-        <div className="hidden lg:block absolute inset-0 bg-gradient-to-r from-[#09090B]/95 via-[#09090B]/65 to-transparent" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#09090B] via-[#09090B]/70 via-45% to-transparent" />
+        {/* Background Embedded Autoplay Trailer/Movie Preview (FaithStream Style) */}
+        {currentHero ? (
+          <div className="absolute inset-0 w-full h-full overflow-hidden pointer-events-none scale-125 opacity-85 sm:opacity-90">
+            <iframe
+              src={`https://www.youtube.com/embed/${currentHero.youtube_video_id}?autoplay=1&mute=${
+                bannerAudioMuted ? 1 : 0
+              }&controls=0&disablekb=1&fs=0&loop=1&playlist=${
+                currentHero.youtube_video_id
+              }&modestbranding=1&rel=0&iv_load_policy=3&playsinline=1`}
+              title={currentHero.title}
+              className="w-full h-full border-0 object-cover"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            />
+          </div>
+        ) : (
+          <img
+            src="/src/assets/images/worship_acoustic_hall_1794402597118.jpg"
+            alt="KINGDOM+ Christian Movies"
+            className="absolute inset-0 w-full h-full object-cover object-center opacity-85"
+          />
+        )}
 
-        <div className="relative z-10 max-w-[1440px] w-full mx-auto px-4 sm:px-8 py-7 sm:py-11 lg:py-12 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-end">
-          <div className="lg:col-span-8 min-w-0 w-full flex flex-col gap-3">
-            <div className="flex items-center flex-wrap gap-2 text-[11px] sm:text-xs font-medium">
-              {currentHeroAlert ? (
-                <span className="inline-flex items-center gap-1.5 text-amber-400 font-semibold">
-                  <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
-                  {currentHeroAlert.badge === 'New Release' ? (
-                    <BellRing className="w-3.5 h-3.5" />
-                  ) : (
-                    <Flame className="w-3.5 h-3.5" />
-                  )}
-                  <span>{currentHeroAlert.badge}</span>
-                </span>
+        <div className="hidden lg:block absolute inset-0 bg-gradient-to-r from-[#09090B]/85 via-[#09090B]/40 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#09090B]/90 via-[#09090B]/35 via-50% to-transparent" />
+
+        {/* Audio Mute/Unmute Toggle & Rating Pill (FaithStream Style) */}
+        {currentHero && (
+          <div className="absolute top-6 right-6 z-30 flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setBannerAudioMuted((prev) => !prev)}
+              className="w-11 h-11 rounded-full bg-black/60 hover:bg-black/80 border border-white/20 text-white flex items-center justify-center transition-all backdrop-blur-md shadow-lg"
+              title={bannerAudioMuted ? 'Unmute banner trailer' : 'Mute banner trailer'}
+            >
+              {bannerAudioMuted ? (
+                <span className="text-xs font-bold">MUTED</span>
               ) : (
-                <span className="text-amber-400">Christian Cinema</span>
+                <span className="text-xs font-bold text-amber-400">SOUND</span>
               )}
-              <span aria-hidden="true" className="text-zinc-600">·</span>
-              <span className="text-emerald-400 font-medium">Verified Christian Movie</span>
-              {currentHero && (
-                <>
-                  <span aria-hidden="true" className="text-zinc-600">·</span>
-                  <span className="text-zinc-300 truncate max-w-[180px] sm:max-w-none">
-                    {currentHero.channel_title}
-                  </span>
-                </>
-              )}
-              {alertsCheckedAt && (
-                <>
-                  <span aria-hidden="true" className="hidden sm:inline text-zinc-600">·</span>
-                  <span className="hidden sm:inline text-zinc-400">
-                    Updated {formatRelativeDate(alertsCheckedAt)}
-                  </span>
-                </>
-              )}
+            </button>
+            <div className="px-3.5 py-2 rounded-lg bg-black/60 border border-white/20 text-white text-xs font-bold tracking-wider backdrop-blur-md">
+              G / FAITH-SAFE
             </div>
+          </div>
+        )}
+
+        <div className="relative z-10 max-w-[1440px] w-full mx-auto px-4 sm:px-8 py-8 sm:py-12 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-end">
+          <div className="lg:col-span-8 min-w-0 w-full flex flex-col gap-3.5">
+            {/* Persistent Essential Search Bar right on the Movie Banner (FaithStream Style) */}
+            <div className="w-full max-w-xl mb-2">
+              <GlobalChristianSearchSection
+                localVideos={allMovieVideos}
+                savedVideoIds={savedVideoIds}
+                onSelectVideo={onSelectVideo}
+                onToggleSave={onToggleSave}
+                onSelectChannel={(chId) => setSelectedStudioId(chId)}
+                onDiscoveredVideoSelected={onDiscoveredVideoSelected}
+                initialCategoryScope="movies"
+                moviesOnly={true}
+                externalSearchRequest={movieSearchTrigger}
+                compact={true}
+              />
+            </div>
+            {/* Hidden metadata tags bar */}
+            <div className="hidden items-center flex-wrap gap-2 text-[11px] sm:text-xs font-medium"></div>
 
             <h1
-              className="font-display text-2xl sm:text-4xl lg:text-5xl font-semibold text-zinc-50 leading-[1.15] tracking-tight max-w-3xl line-clamp-2 sm:line-clamp-3"
+              className="font-display text-lg sm:text-2xl lg:text-3xl font-semibold text-zinc-50 leading-[1.2] tracking-tight max-w-3xl line-clamp-2 sm:line-clamp-3"
               style={{ textWrap: 'balance' }}
             >
               {currentHero
@@ -431,172 +442,17 @@ export const ChristianMoviesView: React.FC<ChristianMoviesViewProps> = ({
             )}
           </div>
 
-          {/* Right 4 Columns: Trending & Newly Released Movies Lineup directly on the Banner */}
-          {heroSlides.length > 0 && (
-            <div className="lg:col-span-4 min-w-0 w-full flex flex-col gap-1.5 bg-black/85 border border-zinc-800/90 rounded-xl p-2.5 sm:p-3.5">
-              <div className="flex items-center justify-between gap-2 px-1 pb-1">
-                <div className="flex items-center gap-1.5 text-[11px] font-semibold text-zinc-200">
-                  <Flame className="w-3.5 h-3.5 text-amber-400" />
-                  <span>
-                    {trendingAlerts.length > 0
-                      ? `Trending & New Releases (${heroIndex + 1}/${heroSlides.length})`
-                      : `Featured Movies (${heroIndex + 1}/${heroSlides.length})`}
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-1">
-                  {heroSlides.length > 1 && (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setHeroPaused(true);
-                          setHeroIndex(
-                            (prev) => (prev - 1 + heroSlides.length) % heroSlides.length
-                          );
-                        }}
-                        className="p-1 rounded hover:bg-zinc-800 text-zinc-400 hover:text-zinc-100"
-                        title="Previous trending movie"
-                      >
-                        <ChevronLeft className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setHeroPaused(true);
-                          setHeroIndex((prev) => (prev + 1) % heroSlides.length);
-                        }}
-                        className="p-1 rounded hover:bg-zinc-800 text-zinc-400 hover:text-zinc-100"
-                        title="Next trending movie"
-                      >
-                        <ChevronRight className="w-3.5 h-3.5" />
-                      </button>
-                    </>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => loadTrendingMovieAlerts(true)}
-                    disabled={isCheckingAlerts}
-                    className="inline-flex items-center gap-1 px-2 py-1 rounded bg-zinc-900 hover:bg-zinc-800 border border-zinc-700/80 text-[10px] font-medium text-amber-300 transition-colors disabled:opacity-60"
-                    title="Refresh newly released & trending Christian movies"
-                  >
-                    <RefreshCw
-                      className={`w-3 h-3 ${isCheckingAlerts ? 'animate-spin text-amber-400' : ''}`}
-                    />
-                    <span>Refresh</span>
-                  </button>
-                </div>
-              </div>
-
-              <div className="flex lg:flex-col gap-2 overflow-x-auto no-scrollbar">
-                {heroSlides.map((slide, idx) => {
-                  const cand = slide.video;
-                  const alert = slide.alert;
-                  const hiddenOnDesktop =
-                    idx < desktopBannerStart || idx >= desktopBannerStart + 4;
-                  return (
-                    <button
-                      key={cand.id}
-                      type="button"
-                      onClick={() => {
-                        setHeroPaused(true);
-                        setHeroIndex(idx);
-                      }}
-                      className={`min-w-[220px] sm:min-w-[250px] lg:min-w-0 lg:w-full text-left p-2 rounded-lg transition-colors flex items-center gap-2.5 shrink-0 ${
-                        hiddenOnDesktop ? 'lg:hidden' : ''
-                      } ${
-                        idx === heroIndex
-                          ? 'bg-amber-500/15 border border-amber-500/45'
-                          : 'hover:bg-zinc-900/75 border border-transparent'
-                      }`}
-                    >
-                      <img
-                        src={getOptimizedThumbnailUrl(cand, isDataSaverActive, 'mini')}
-                        alt={cand.title}
-                        loading="lazy"
-                        decoding="async"
-                        referrerPolicy="no-referrer"
-                        className="w-16 aspect-video rounded object-cover bg-zinc-900 shrink-0"
-                      />
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-1.5 text-[10px] font-semibold mb-0.5">
-                          {alert ? (
-                            <span
-                              className={
-                                alert.badge === 'New Release'
-                                  ? 'text-emerald-400'
-                                  : 'text-amber-400'
-                              }
-                            >
-                              {alert.badge === 'New Release' ? 'New Release' : 'Trending'}
-                            </span>
-                          ) : (
-                            <span className="text-zinc-400">Featured</span>
-                          )}
-                          <span className="text-zinc-600" aria-hidden="true">·</span>
-                          <span className="text-zinc-400 font-mono tabular-nums">
-                            {formatCompactNumber(cand.view_count)} views
-                          </span>
-                        </div>
-                        <div className="text-xs font-medium text-zinc-100 truncate">
-                          {cand.title}
-                        </div>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
+          {/* Right 4 Columns: Hidden for clean FaithStream minimal cinematic look */}
+          {false && heroSlides.length > 0 && (
+            <div className="lg:col-span-4 min-w-0 w-full hidden"></div>
           )}
         </div>
       </section>
 
       {/* ====================================================================
-          DEDICATED MOVIE CATEGORIES, STUDIOS & IMPRESSION FILTER BAR
+          CLEAN STREAMING COLLECTIONS & SEARCH
       ==================================================================== */}
       <div className="max-w-[1440px] w-full mx-auto px-4 sm:px-8 flex flex-col gap-10">
-
-        {/* Category Cards Strip (The 4 Dedicated Christian Movie Categories - Swipeable on Mobile, Grid on Desktop) */}
-        <section className="flex sm:grid sm:grid-cols-2 lg:grid-cols-4 overflow-x-auto no-scrollbar gap-3 sm:gap-4 pb-1 sm:pb-0 snap-x snap-mandatory">
-          {movieCategories.map((cat) => {
-            const count = allMovieVideos.filter(
-              (v) =>
-                v.primary_category_slug === cat.slug ||
-                v.secondary_category_slugs.includes(cat.slug)
-            ).length;
-            const isSelected = selectedCategorySlug === cat.slug;
-
-            return (
-              <button
-                key={cat.id}
-                type="button"
-                onClick={() =>
-                  setSelectedCategorySlug(isSelected ? 'all' : cat.slug)
-                }
-                className={`min-w-[220px] sm:min-w-0 shrink-0 snap-start p-4 sm:p-5 rounded-xl border text-left transition-all flex flex-col justify-between gap-2 ${
-                  isSelected
-                    ? 'bg-amber-500/15 border-amber-500'
-                    : 'bg-[#121215] border-zinc-800 hover:border-zinc-700'
-                }`}
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-mono tabular-nums text-amber-400">
-                      {count} titles
-                    </span>
-                    <Film className="w-3.5 h-3.5 text-zinc-500" />
-                  </div>
-                  <h2 className="font-display text-sm sm:text-lg font-semibold text-zinc-100 mt-1 line-clamp-1">
-                    {cat.name}
-                  </h2>
-                </div>
-                <span className="text-[11px] font-medium text-amber-400">
-                  {isSelected ? 'Reset' : 'Browse →'}
-                </span>
-              </button>
-            );
-          })}
-        </section>
 
         {/* Unified Movies & Cartoons-Only Intelligent Search Bar */}
         <div ref={movieSearchSectionRef}>

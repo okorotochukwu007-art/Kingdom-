@@ -125,6 +125,7 @@ export const GlobalChristianSearchSection: React.FC<GlobalChristianSearchSection
   onSelectChannel,
   onDiscoveredVideoSelected,
   initialCategoryScope = 'all',
+  compact = false,
   moviesOnly = false,
   externalSearchRequest = null,
   onNavigateView,
@@ -419,27 +420,29 @@ export const GlobalChristianSearchSection: React.FC<GlobalChristianSearchSection
       </form>
 
       {/* Category Scope Filter Pills */}
-      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-        {activeScopesList.map((sc) => (
-          <button
-            key={sc.id}
-            type="button"
-            onClick={() => {
-              setCategoryScope(sc.id);
-              if (submittedQuery || query.trim()) {
-                executeGlobalSearch(query.trim() || submittedQuery, sc.id);
-              }
-            }}
-            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
-              categoryScope === sc.id
-                ? 'bg-amber-500 text-zinc-950 font-semibold'
-                : 'bg-zinc-900/90 text-zinc-400 hover:text-zinc-200 border border-zinc-800'
-            }`}
-          >
-            {sc.label}
-          </button>
-        ))}
-      </div>
+      {!compact && (
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          {activeScopesList.map((sc) => (
+            <button
+              key={sc.id}
+              type="button"
+              onClick={() => {
+                setCategoryScope(sc.id);
+                if (submittedQuery || query.trim()) {
+                  executeGlobalSearch(query.trim() || submittedQuery, sc.id);
+                }
+              }}
+              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                categoryScope === sc.id
+                  ? 'bg-amber-500 text-zinc-950 font-semibold'
+                  : 'bg-zinc-900/90 text-zinc-400 hover:text-zinc-200 border border-zinc-800'
+              }`}
+            >
+              {sc.label}
+            </button>
+          ))}
+        </div>
+      )}
 
       {/* Christian Safety Guardrail Block Notice */}
       {blockedMessage && (

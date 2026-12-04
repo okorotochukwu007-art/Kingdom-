@@ -292,6 +292,8 @@ export default function App() {
 
   // Hero Spotlight index
   const [heroIndex, setHeroIndex] = useState(0);
+  const [bannerAudioMuted, setBannerAudioMuted] = useState(true);
+  const [heroPaused, setHeroPaused] = useState(false);
 
   // Active Video Player Modal & Persistent Mini-Player state
   const [activeVideo, setActiveVideo] = useState<KingdomVideo | null>(null);
@@ -935,6 +937,14 @@ export default function App() {
     }
   }, [heroCandidates.length, heroIndex]);
 
+  useEffect(() => {
+    if (heroPaused || heroCandidates.length <= 1) return;
+    const timer = window.setInterval(() => {
+      setHeroIndex((prev) => (prev + 1) % heroCandidates.length);
+    }, 10000);
+    return () => window.clearInterval(timer);
+  }, [heroPaused, heroCandidates.length]);
+
   // ==========================================================================
   // DEDUPLICATED HOMEPAGE COLLECTIONS ALIGNED TO THE 8 APPROVED MAIN CATEGORIES
   // ==========================================================================
@@ -1475,33 +1485,60 @@ export default function App() {
               </div>
             </div>
 
-            {/* CINEMATIC HERO SPOTLIGHT (CRYSTAL-CLEAR HD BACKDROP ON MOBILE & DESKTOP) */}
-            <section className="relative w-full min-h-[410px] sm:min-h-[470px] lg:min-h-[540px] border-b border-zinc-800/80 flex items-end overflow-hidden bg-[#09090B]">
-              <img
-                src={
-                  currentHero
-                    ? getOptimizedThumbnailUrl(currentHero, isDataSaverActive, 'hero')
-                    : '/src/assets/images/kingdom_hero_sanctuary_backdrop_1794402594694.jpg'
-                }
-                alt={currentHero ? currentHero.title : 'KINGDOM+ Sanctuary'}
-                referrerPolicy="no-referrer"
-                onError={(e) => {
-                  const target = e.currentTarget;
-                  if (currentHero && target.src !== currentHero.thumbnail_high_url) {
-                    target.src = currentHero.thumbnail_high_url;
-                  } else {
-                    target.src =
-                      '/src/assets/images/kingdom_hero_sanctuary_backdrop_1794402594694.jpg';
-                  }
-                }}
-                className="absolute inset-0 w-full h-full object-cover object-center opacity-95 sm:opacity-85 transition-opacity duration-500"
-              />
-              {/* Desktop-only subtle left scrim + Clean lower-third readability scrim so upper backdrop stays razor-sharp & vibrant on mobile */}
-              <div className="hidden lg:block absolute inset-0 bg-gradient-to-r from-[#09090B]/90 via-[#09090B]/55 to-transparent" />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#09090B] via-[#09090B]/65 via-40% to-transparent" />
+            {/* CINEMATIC HERO SPOTLIGHT (FAITHSTREAM STYLE EMBEDDED AUTOPLAY PREVIEW & SOUND TOGGLE) */}
+            <section
+              onMouseEnter={() => setHeroPaused(true)}
+              onMouseLeave={() => setHeroPaused(false)}
+              className="relative w-full min-h-[480px] sm:min-h-[560px] lg:min-h-[640px] border-b border-zinc-800/80 flex items-end overflow-hidden bg-[#09090B]"
+            >
+              {/* Background Embedded Autoplay Live/Trailer Preview (FaithStream Style) */}
+              {currentHero ? (
+                <div className="absolute inset-0 w-full h-full overflow-hidden pointer-events-none scale-125 opacity-85 sm:opacity-90">
+                  <iframe
+                    src={`https://www.youtube.com/embed/${currentHero.youtube_video_id}?autoplay=1&mute=${
+                      bannerAudioMuted ? 1 : 0
+                    }&controls=0&disablekb=1&fs=0&loop=1&playlist=${
+                      currentHero.youtube_video_id
+                    }&modestbranding=1&rel=0&iv_load_policy=3&playsinline=1`}
+                    title={currentHero.title}
+                    className="w-full h-full border-0 object-cover"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  />
+                </div>
+              ) : (
+                <img
+                  src="/src/assets/images/kingdom_hero_sanctuary_backdrop_1794402594694.jpg"
+                  alt="KINGDOM+ Sanctuary"
+                  className="absolute inset-0 w-full h-full object-cover object-center opacity-85"
+                />
+              )}
 
-              <div className="relative z-10 max-w-[1440px] w-full mx-auto px-4 sm:px-8 py-6 sm:py-12 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-end">
-                <div className="lg:col-span-8 min-w-0 w-full flex flex-col gap-2.5 sm:gap-3.5">
+              <div className="hidden lg:block absolute inset-0 bg-gradient-to-r from-[#09090B]/85 via-[#09090B]/40 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#09090B]/90 via-[#09090B]/35 via-50% to-transparent" />
+
+              {/* Audio Mute/Unmute Toggle & Live Badge */}
+              {currentHero && (
+                <div className="absolute top-6 right-6 z-30 flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setBannerAudioMuted((prev) => !prev)}
+                    className="w-11 h-11 rounded-full bg-black/60 hover:bg-black/80 border border-white/20 text-white flex items-center justify-center transition-all backdrop-blur-md shadow-lg"
+                    title={bannerAudioMuted ? 'Unmute banner preview' : 'Mute banner preview'}
+                  >
+                    {bannerAudioMuted ? (
+                      <span className="text-xs font-bold">MUTED</span>
+                    ) : (
+                      <span className="text-xs font-bold text-amber-400">SOUND</span>
+                    )}
+                  </button>
+                  <div className="px-3.5 py-2 rounded-lg bg-black/60 border border-white/20 text-white text-xs font-bold tracking-wider backdrop-blur-md">
+                    {isCurrentHeroLive ? 'LIVE BROADCAST' : 'G / FAITH-SAFE'}
+                  </div>
+                </div>
+              )}
+
+              <div className="relative z-10 max-w-[1440px] w-full mx-auto px-4 sm:px-8 py-8 sm:py-12 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-end">
+                <div className="lg:col-span-8 min-w-0 w-full flex flex-col gap-3.5">
                   {/* Concise 1-Line Kicker */}
                   <div className="inline-flex self-start items-center flex-wrap gap-2 px-2.5 py-1 rounded-full bg-black/75 border border-white/10 text-xs font-medium text-amber-400">
                     {isCurrentHeroLive ? (
@@ -1510,7 +1547,7 @@ export default function App() {
                         <span>LIVE NOW</span>
                       </span>
                     ) : (
-                      <span>{currentHero?.primary_category_name || 'Featured'}</span>
+                      <span>{currentHero?.primary_category_name || 'Featured Broadcast'}</span>
                     )}
                     {currentHero && (
                       <>
@@ -1533,7 +1570,7 @@ export default function App() {
                   </div>
 
                   <h1
-                    className="font-display text-2xl sm:text-4xl lg:text-5xl font-semibold text-white leading-[1.15] tracking-tight max-w-3xl line-clamp-2 sm:line-clamp-3 drop-shadow-[0_2px_12px_rgba(0,0,0,0.85)]"
+                    className="font-display text-lg sm:text-2xl lg:text-3xl font-semibold text-zinc-50 leading-[1.2] tracking-tight max-w-3xl line-clamp-2 sm:line-clamp-3"
                     style={{ textWrap: 'balance' }}
                   >
                     {currentHero
@@ -1542,7 +1579,7 @@ export default function App() {
                   </h1>
 
                   {currentHero && (
-                    <div className="flex items-center flex-wrap gap-x-2.5 gap-y-1 text-xs font-mono tabular-nums text-zinc-200 drop-shadow">
+                    <div className="flex items-center flex-wrap gap-x-2.5 gap-y-1 text-[11px] sm:text-xs font-mono tabular-nums text-zinc-300">
                       {isCurrentHeroLive ? (
                         <>
                           <span className="font-sans font-medium text-zinc-100">
@@ -1562,7 +1599,7 @@ export default function App() {
                         <>
                           <span>{formatCompactNumber(currentHero.view_count)} views</span>
                           <span aria-hidden="true">·</span>
-                          <span className="font-sans text-zinc-300">
+                          <span className="font-sans text-zinc-400">
                             {formatRelativeDate(currentHero.published_at)}
                           </span>
                         </>
@@ -1575,7 +1612,7 @@ export default function App() {
                       <button
                         type="button"
                         onClick={() => handleRequestPlayVideo(currentHero)}
-                        className="inline-flex items-center gap-2 px-5 py-2.5 sm:px-6 sm:py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs sm:text-sm font-semibold transition-all whitespace-nowrap shrink-0 shadow-[0_8px_24px_rgba(245,158,11,0.35)] active:scale-95"
+                        className="inline-flex items-center gap-2 px-5 py-2.5 sm:px-6 sm:py-3 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 shadow-lg"
                       >
                         <Play className="w-4 h-4 fill-current" />
                         <span>{isCurrentHeroLive ? 'Watch Live Now' : 'Watch Now'}</span>
@@ -1584,7 +1621,7 @@ export default function App() {
                       <button
                         type="button"
                         onClick={(e) => handleToggleSaveVideo(currentHero.id, e)}
-                        className="inline-flex items-center gap-2 px-4 py-2.5 sm:px-5 sm:py-3 rounded-xl bg-black/75 hover:bg-zinc-900 border border-white/15 text-zinc-100 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0"
+                        className="inline-flex items-center gap-2 px-4 py-2.5 sm:px-5 sm:py-3 rounded-lg bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-700/80 text-zinc-100 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0"
                       >
                         {savedVideoIds.includes(currentHero.id) ? (
                           <>
@@ -1602,7 +1639,7 @@ export default function App() {
                       <button
                         type="button"
                         onClick={() => shareKingdomVideo(currentHero)}
-                        className="inline-flex items-center gap-2 px-4 py-2.5 sm:px-5 sm:py-3 rounded-xl bg-black/75 hover:bg-zinc-900 border border-white/15 text-zinc-100 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0"
+                        className="inline-flex items-center gap-2 px-4 py-2.5 sm:px-5 sm:py-3 rounded-lg bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-700/80 text-zinc-100 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0"
                         title="Share on WhatsApp, Telegram, or Messages"
                       >
                         <Share2 className="w-4 h-4 text-amber-400" />
@@ -1612,67 +1649,9 @@ export default function App() {
                   )}
                 </div>
 
-                {/* Right 4 Columns: Horizontal Swipeable on Mobile, Vertical Stack on Desktop */}
-                {heroCandidates.length > 1 && (
-                  <div className="lg:col-span-4 min-w-0 w-full flex lg:flex-col gap-2 overflow-x-auto no-scrollbar lg:bg-black/65 lg:border lg:border-white/10 rounded-xl lg:p-3">
-                    {heroCandidates.map((cand, idx) => {
-                      const candIsLive = Boolean(
-                        cand.is_live_now && cand.live_broadcast_content === 'live'
-                      );
-                      return (
-                        <button
-                          key={cand.id}
-                          type="button"
-                          onClick={() => {
-                            if (idx === heroIndex) {
-                              handleRequestPlayVideo(cand);
-                            } else {
-                              setHeroIndex(idx);
-                            }
-                          }}
-                          className={`min-w-[220px] lg:min-w-0 lg:w-full text-left p-2 rounded-xl transition-colors flex items-center gap-2.5 shrink-0 ${
-                            idx === heroIndex
-                              ? 'bg-amber-500/25 border border-amber-400/60 shadow-lg'
-                              : 'bg-black/75 lg:bg-transparent hover:bg-zinc-900/70 border border-white/10 lg:border-transparent'
-                          }`}
-                          title={idx === heroIndex ? 'Click again to Watch Live Now' : 'Switch to this live broadcast'}
-                        >
-                          <div className="relative w-12 sm:w-14 aspect-video rounded-md overflow-hidden bg-zinc-900 shrink-0">
-                            <img
-                              src={getOptimizedThumbnailUrl(cand, isDataSaverActive, 'mini')}
-                              alt={cand.title}
-                              loading="lazy"
-                              decoding="async"
-                              referrerPolicy="no-referrer"
-                              className="w-full h-full object-cover"
-                            />
-                            {candIsLive && (
-                              <span className="absolute top-0.5 left-0.5 px-1 py-px rounded bg-red-600 text-[8px] font-bold text-white leading-tight">
-                                LIVE
-                              </span>
-                            )}
-                          </div>
-                          <div className="min-w-0 flex-1">
-                            <div className="text-xs font-medium text-zinc-100 truncate">
-                              {cand.title}
-                            </div>
-                            <div className="text-[10px] text-zinc-300 truncate flex items-center gap-1.5">
-                              <span className="truncate">
-                                {cand.pastor_name || cand.ministry_name || cand.channel_title}
-                              </span>
-                              {candIsLive &&
-                                typeof cand.concurrent_viewers === 'number' &&
-                                cand.concurrent_viewers > 0 && (
-                                  <span className="text-red-400 font-mono tabular-nums shrink-0">
-                                    · {formatCompactNumber(cand.concurrent_viewers)}
-                                  </span>
-                                )}
-                            </div>
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
+                {/* Right 4 Columns: Hidden for clean minimal cinematic look */}
+                {false && heroCandidates.length > 1 && (
+                  <div className="lg:col-span-4 min-w-0 w-full hidden"></div>
                 )}
               </div>
             </section>
