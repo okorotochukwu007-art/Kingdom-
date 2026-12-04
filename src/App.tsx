@@ -914,15 +914,26 @@ export default function App() {
     );
   }, [ministerProfiles, selectedChannelId]);
 
-  // Hero Spotlight Candidates (Strictly Real-Time Active Live Broadcasts on Streaming Page)
+  // Hero Spotlight Candidates (Exclusively locking The Experience live broadcast at the top banner to drive traffic today)
   const heroCandidates = useMemo(() => {
+    const allPool = [...activeLiveStreams, ...streamingVideos];
+    const experienceMatch = allPool.find((v) =>
+      /\b(the experience|experience\s*21|experience\s*lagos|house on the rock)\b/i.test(
+        `${v.title || ''} ${v.programme_name || ''} ${v.channel_title || ''} ${v.ministry_name || ''}`
+      )
+    );
+
+    if (experienceMatch) {
+      return [experienceMatch];
+    }
+
     if (activeLiveStreams.length > 0) {
-      return activeLiveStreams.slice(0, 5);
+      return [activeLiveStreams[0]];
     }
     return [...streamingVideos]
       .filter((v) => v.is_nigerian_channel)
       .sort((a, b) => b.trending_score - a.trending_score)
-      .slice(0, 5);
+      .slice(0, 1);
   }, [activeLiveStreams, streamingVideos]);
 
   const currentHero = heroCandidates[heroIndex] || heroCandidates[0] || null;
@@ -1485,6 +1496,8 @@ export default function App() {
               </div>
             </div>
 
+
+
             {/* CINEMATIC HERO SPOTLIGHT (FAITHSTREAM STYLE EMBEDDED AUTOPLAY PREVIEW & SOUND TOGGLE) */}
             <section
               onMouseEnter={() => setHeroPaused(true)}
@@ -1661,19 +1674,7 @@ export default function App() {
                 (All other videos live strictly inside their fitting Categories)
             ================================================================ */}
             <section className="max-w-[1440px] w-full mx-auto px-4 sm:px-8 flex flex-col gap-6 sm:gap-8">
-              {/* 0. MAJOR UPCOMING CONVENTIONS & PROGRAMMES AWARENESS BANNER */}
-              <MajorProgramsAwarenessBanner
-                activeLiveStreams={activeLiveStreams}
-                onSelectVideo={handleRequestPlayVideo}
-                onExploreLiveSchedule={() => {
-                  const target = document.getElementById('live-broadcasts-section');
-                  if (target) {
-                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                  } else {
-                    window.scrollTo({ top: 750, behavior: 'smooth' });
-                  }
-                }}
-              />
+
 
               {/* 1. LIVE SERVICE COUNTDOWN, DAILY PRAYER SCHEDULE & LIVE BROADCASTS */}
               <div id="live-broadcasts-section" className="scroll-mt-20">
@@ -1688,6 +1689,20 @@ export default function App() {
                   externalSearchQuery={topLiveSearchQuery}
                 />
               </div>
+
+              {/* MAJOR UPCOMING CONVENTIONS & PROGRAMMES AWARENESS BANNER */}
+              <MajorProgramsAwarenessBanner
+                activeLiveStreams={activeLiveStreams}
+                onSelectVideo={handleRequestPlayVideo}
+                onExploreLiveSchedule={() => {
+                  const target = document.getElementById('live-broadcasts-section');
+                  if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  } else {
+                    window.scrollTo({ top: 750, behavior: 'smooth' });
+                  }
+                }}
+              />
 
               {/* 2. CONTINUE WATCHING (Works automatically for both Guests & Signed-In Members) */}
               {watchHistory.length > 0 && (
