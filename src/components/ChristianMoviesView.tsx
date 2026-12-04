@@ -341,23 +341,7 @@ export const ChristianMoviesView: React.FC<ChristianMoviesViewProps> = ({
 
         <div className="relative z-10 max-w-[1440px] w-full mx-auto px-4 sm:px-8 py-8 sm:py-12 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-end">
           <div className="lg:col-span-8 min-w-0 w-full flex flex-col gap-3.5">
-            {/* Persistent Essential Search Bar right on the Movie Banner (FaithStream Style) */}
-            <div className="w-full max-w-xl mb-2">
-              <GlobalChristianSearchSection
-                localVideos={allMovieVideos}
-                savedVideoIds={savedVideoIds}
-                onSelectVideo={onSelectVideo}
-                onToggleSave={onToggleSave}
-                onSelectChannel={(chId) => setSelectedStudioId(chId)}
-                onDiscoveredVideoSelected={onDiscoveredVideoSelected}
-                initialCategoryScope="movies"
-                moviesOnly={true}
-                externalSearchRequest={movieSearchTrigger}
-                compact={true}
-              />
-            </div>
-            {/* Hidden metadata tags bar */}
-            <div className="hidden items-center flex-wrap gap-2 text-[11px] sm:text-xs font-medium"></div>
+            {/* Clean cinematic hero spacing */}
 
             <h1
               className="font-display text-lg sm:text-2xl lg:text-3xl font-semibold text-zinc-50 leading-[1.2] tracking-tight max-w-3xl line-clamp-2 sm:line-clamp-3"
@@ -400,16 +384,7 @@ export const ChristianMoviesView: React.FC<ChristianMoviesViewProps> = ({
                   <span>Watch Movie</span>
                 </button>
 
-                {currentHeroAlert && (
-                  <button
-                    type="button"
-                    onClick={() => handleSearchAnnouncedMovieInApp(currentHeroAlert)}
-                    className="inline-flex items-center gap-2 px-4 py-2.5 sm:px-5 sm:py-3 rounded-lg bg-zinc-900/90 hover:bg-zinc-800 border border-amber-500/40 text-amber-300 text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0"
-                  >
-                    <Search className="w-4 h-4" />
-                    <span>Search &ldquo;{currentHeroAlert.searchKeyword}&rdquo;</span>
-                  </button>
-                )}
+
 
                 <button
                   type="button"
