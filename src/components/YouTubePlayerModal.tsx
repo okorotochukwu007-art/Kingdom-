@@ -21,8 +21,6 @@ import {
   RotateCw,
   Send,
   Share2,
-  SkipBack,
-  SkipForward,
   Subtitles,
   Volume2,
   VolumeX,
@@ -128,7 +126,6 @@ export const YouTubePlayerModal: React.FC<YouTubePlayerModalProps> = ({
   const [duration, setDuration] = useState<number>(video.duration_seconds || 0);
   const [playbackSpeed, setPlaybackSpeed] = useState<number>(1);
   const [isLooping, setIsLooping] = useState<boolean>(false);
-  const [autoPlayNext, setAutoPlayNext] = useState<boolean>(true);
   const [isCompactMini, setIsCompactMini] = useState<boolean>(false);
   const [isNativeFullscreen, setIsNativeFullscreen] = useState<boolean>(false);
   const [isRotatedLandscape, setIsRotatedLandscape] = useState<boolean>(false);
@@ -222,13 +219,7 @@ export const YouTubePlayerModal: React.FC<YouTubePlayerModalProps> = ({
 
   const isLoopingRef = useRef(isLooping);
   isLoopingRef.current = isLooping;
-  const autoPlayNextRef = useRef(autoPlayNext);
-  autoPlayNextRef.current = autoPlayNext;
-  const nextVideoRef = useRef<KingdomVideo | undefined>(relatedVideos[0]);
-  nextVideoRef.current = relatedVideos[0];
   const skipBySecondsRef = useRef<(delta: number) => void>(() => {});
-  const onSelectVideoRef = useRef(onSelectVideo);
-  onSelectVideoRef.current = onSelectVideo;
 
   useEffect(() => {
     const player = playerInstanceRef.current;
@@ -394,12 +385,6 @@ export const YouTubePlayerModal: React.FC<YouTubePlayerModalProps> = ({
       sendIframeCommand('seekTo', [target, true]);
     });
 
-    safeSetHandler('nexttrack', () => {
-      if (nextVideoRef.current) {
-        onSelectVideoRef.current(nextVideoRef.current);
-      }
-    });
-
     return () => {
       const actions: MediaSessionAction[] = [
         'play',
@@ -408,7 +393,6 @@ export const YouTubePlayerModal: React.FC<YouTubePlayerModalProps> = ({
         'seekbackward',
         'seekforward',
         'seekto',
-        'nexttrack',
       ];
       for (const act of actions) {
         safeSetHandler(act, null);
@@ -739,11 +723,6 @@ export const YouTubePlayerModal: React.FC<YouTubePlayerModalProps> = ({
             }
             setCurrentTime(cur);
             if (dur > 0) setDuration(dur);
-            if (dur > 0 && cur >= dur - 1.5) {
-              if (autoPlayNextRef.current && nextVideoRef.current) {
-                onSelectVideoRef.current(nextVideoRef.current);
-              }
-            }
             const now = Date.now();
             const syncIntervalMs = isDataSaverActiveRef.current ? 30000 : 10000;
             if (cur > 3 && dur > 0 && now - lastProgressSyncRef.current >= syncIntervalMs) {
@@ -857,8 +836,6 @@ export const YouTubePlayerModal: React.FC<YouTubePlayerModalProps> = ({
                     playerInstanceRef.current.playVideo();
                     setIsPlaying(true);
                   } catch {}
-                } else if (autoPlayNextRef.current && nextVideoRef.current) {
-                  onSelectVideo(nextVideoRef.current);
                 }
               }
             },
@@ -1189,35 +1166,6 @@ export const YouTubePlayerModal: React.FC<YouTubePlayerModalProps> = ({
         sendIframeCommand('setOption', ['captions', 'track', {}]);
       }
     } catch {}
-  };
-
-  const playedHistoryRef = useRef<KingdomVideo[]>([]);
-
-  const playNextRelated = () => {
-    if (video) {
-      playedHistoryRef.current.push(video);
-      if (playedHistoryRef.current.length > 25) {
-        playedHistoryRef.current.shift();
-      }
-    }
-    if (relatedVideos.length > 0) {
-      onSelectVideo(relatedVideos[0]);
-    } else if (allVideos.length > 0) {
-      const longMixes = allVideos.filter((v) => (v.duration_seconds || 0) >= 2700);
-      const pool = longMixes.length > 0 ? longMixes : allVideos;
-      const randomVid = pool[Math.floor(Math.random() * pool.length)];
-      onSelectVideo(randomVid);
-    }
-  };
-
-  const playPreviousRelated = () => {
-    const history = playedHistoryRef.current;
-    if (history.length > 0) {
-      const prev = history.pop();
-      if (prev) {
-        onSelectVideo(prev);
-      }
-    }
   };
 
   const handlePostComment = async (parentCommentId: string | null = null) => {
@@ -1562,16 +1510,6 @@ export const YouTubePlayerModal: React.FC<YouTubePlayerModalProps> = ({
                         <RotateCcw className="w-3.5 h-3.5" />
                         <span>Retry Stream</span>
                       </button>
-                      {relatedVideos.length > 0 && (
-                        <button
-                          type="button"
-                          onClick={playNextRelated}
-                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-semibold transition-colors shadow-lg"
-                        >
-                          <SkipForward className="w-3.5 h-3.5" />
-                          <span>Play Next Broadcast</span>
-                        </button>
-                      )}
                     </div>
                   </div>
                 ) : (
@@ -1912,36 +1850,11 @@ export const YouTubePlayerModal: React.FC<YouTubePlayerModalProps> = ({
 
                             <button
                               type="button"
-                              onClick={() => {
-                                playPreviousRelated();
-                                revealControlsTemporarily();
-                              }}
-                              className="w-11 h-11 rounded-full bg-black/70 backdrop-blur-md border border-zinc-700/80 text-zinc-100 flex items-center justify-center active:scale-95 transition-transform"
-                              title="Previous Track"
-                            >
-                              <SkipBack className="w-5 h-5" />
-                            </button>
-
-                            <button
-                              type="button"
                               onClick={togglePlayPause}
                               className="w-14 h-14 rounded-full bg-black/75 backdrop-blur-md border border-amber-500/60 text-amber-400 flex items-center justify-center shadow-xl active:scale-95 transition-transform"
                               aria-label="Pause Video"
                             >
                               <Pause className="w-6 h-6 fill-current" />
-                            </button>
-
-                            <button
-                              type="button"
-                              onClick={() => {
-                                playNextRelated();
-                                revealControlsTemporarily();
-                              }}
-                              className="px-4 py-2.5 rounded-full bg-amber-500 hover:bg-amber-400 text-zinc-950 flex items-center gap-1.5 shadow-lg active:scale-95 transition-transform text-xs font-bold"
-                              title="Next Track"
-                            >
-                              <span>Next Song</span>
-                              <SkipForward className="w-4 h-4 fill-current" />
                             </button>
 
                             {!video.is_live_now && (
@@ -2244,16 +2157,6 @@ export const YouTubePlayerModal: React.FC<YouTubePlayerModalProps> = ({
                           >
                             <RotateCw className="w-3.5 h-3.5" />
                           </button>
-
-                          <button
-                            type="button"
-                            onClick={playNextRelated}
-                            className="px-3 py-1 rounded-md bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-semibold flex items-center gap-1 transition-colors"
-                            title={`Next: ${relatedVideos[0]?.title || 'Next Song'}`}
-                          >
-                            <span>Next</span>
-                            <SkipForward className="w-3 h-3" />
-                          </button>
                         </div>
 
                         <div className="flex items-center gap-1">
@@ -2359,26 +2262,6 @@ export const YouTubePlayerModal: React.FC<YouTubePlayerModalProps> = ({
                             <span>Play</span>
                           </>
                         )}
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={playPreviousRelated}
-                        className="inline-flex items-center gap-1 px-2.5 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-zinc-200 text-xs border border-zinc-800 transition-colors whitespace-nowrap shrink-0 min-h-[38px]"
-                        title="Previous Track"
-                      >
-                        <SkipBack className="w-3.5 h-3.5" />
-                        <span className="hidden sm:inline">Prev</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={playNextRelated}
-                        className="inline-flex items-center gap-1 px-2.5 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-zinc-200 text-xs border border-zinc-800 transition-colors whitespace-nowrap shrink-0 min-h-[38px]"
-                        title="Next Track"
-                      >
-                        <SkipForward className="w-3.5 h-3.5" />
-                        <span className="hidden sm:inline">Next</span>
                       </button>
 
                       {!video.is_live_now && (
@@ -2675,7 +2558,7 @@ export const YouTubePlayerModal: React.FC<YouTubePlayerModalProps> = ({
                         : 'text-zinc-300 hover:text-white'
                     }`}
                   >
-                    Up Next ({relatedVideos.length})
+                    Related ({relatedVideos.length})
                   </button>
                   <button
                     type="button"
@@ -2701,7 +2584,7 @@ export const YouTubePlayerModal: React.FC<YouTubePlayerModalProps> = ({
                   </button>
                 </div>
 
-                {/* FOCUS MODE (Default on Mobile: Zero Clutter, Next Broadcast Card + Fullscreen/Audio Controls) */}
+                {/* FOCUS MODE (Default on Mobile: Zero Clutter, Fullscreen/Audio Controls) */}
                 {mobilePlayerTab === 'focus' && (
                   <div className="lg:hidden flex flex-col gap-3 py-1">
                     <div className="p-3.5 rounded-xl bg-[#121215] border border-zinc-800/90 flex items-center justify-between gap-3">
@@ -2721,36 +2604,6 @@ export const YouTubePlayerModal: React.FC<YouTubePlayerModalProps> = ({
                         Audio / Mini
                       </button>
                     </div>
-
-                    {relatedVideos[0] && (
-                      <div
-                        onClick={() => onSelectVideo(relatedVideos[0])}
-                        className="p-2.5 rounded-xl bg-zinc-900/50 border border-zinc-800/80 flex items-center justify-between gap-3 cursor-pointer hover:border-amber-500/40 transition-colors"
-                      >
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <img
-                            src={getOptimizedThumbnailUrl(relatedVideos[0], isDataSaverActive, 'mini')}
-                            alt={relatedVideos[0].title}
-                            loading="lazy"
-                            decoding="async"
-                            referrerPolicy="no-referrer"
-                            className="w-20 aspect-video rounded-lg object-cover bg-zinc-900 shrink-0"
-                          />
-                          <div className="min-w-0">
-                            <span className="text-[10px] font-semibold uppercase tracking-wider text-amber-400">
-                              Playing Next
-                            </span>
-                            <div className="text-xs font-medium text-zinc-100 truncate">
-                              {relatedVideos[0].title}
-                            </div>
-                            <div className="text-[11px] text-zinc-400 truncate">
-                              {relatedVideos[0].channel_title}
-                            </div>
-                          </div>
-                        </div>
-                        <SkipForward className="w-4 h-4 text-amber-400 shrink-0 mr-1" />
-                      </div>
-                    )}
                   </div>
                 )}
 
@@ -2767,7 +2620,7 @@ export const YouTubePlayerModal: React.FC<YouTubePlayerModalProps> = ({
                   </div>
                 )}
 
-                {/* Up Next & Related Videos in Category / Ministry (Desktop always, Mobile ONLY on 'upnext' tab) */}
+                {/* Related Videos in Category / Ministry (Desktop always, Mobile ONLY on 'upnext' tab) */}
                 {relatedVideos.length > 0 && (
                   <div
                     className={`${
@@ -2776,17 +2629,8 @@ export const YouTubePlayerModal: React.FC<YouTubePlayerModalProps> = ({
                   >
                     <div className="flex items-center justify-between mb-3">
                       <h2 className="text-sm sm:text-base font-semibold text-zinc-100 truncate">
-                        Up Next from {video.channel_title}
+                        More from {video.channel_title}
                       </h2>
-                      <label className="inline-flex items-center gap-2 text-xs text-zinc-400 cursor-pointer shrink-0">
-                        <input
-                          type="checkbox"
-                          checked={autoPlayNext}
-                          onChange={(e) => setAutoPlayNext(e.target.checked)}
-                          className="rounded border-zinc-700 bg-zinc-900 text-amber-500 focus:ring-0"
-                        />
-                        <span>Auto-play next</span>
-                      </label>
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                       {relatedVideos.map((rel) => (

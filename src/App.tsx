@@ -203,6 +203,8 @@ const ROUTE_SEO_DESCRIPTORS: Record<string, { title: string; description: string
   },
 };
 
+
+
 function parseRouteFromLocation(): {
   view: NavView;
   categorySlug: string;
@@ -914,26 +916,15 @@ export default function App() {
     );
   }, [ministerProfiles, selectedChannelId]);
 
-  // Hero Spotlight Candidates (Exclusively locking The Experience live broadcast at the top banner to drive traffic today)
+  // Hero Spotlight Candidates (Active live broadcasts & featured content with zero auto-nexting)
   const heroCandidates = useMemo(() => {
-    const allPool = [...activeLiveStreams, ...streamingVideos];
-    const experienceMatch = allPool.find((v) =>
-      /\b(the experience|experience\s*21|experience\s*lagos|house on the rock)\b/i.test(
-        `${v.title || ''} ${v.programme_name || ''} ${v.channel_title || ''} ${v.ministry_name || ''}`
-      )
-    );
-
-    if (experienceMatch) {
-      return [experienceMatch];
-    }
-
     if (activeLiveStreams.length > 0) {
-      return [activeLiveStreams[0]];
+      return activeLiveStreams.slice(0, 5);
     }
     return [...streamingVideos]
-      .filter((v) => v.is_nigerian_channel)
+      .filter((v) => v.is_nigerian_channel || v.is_trending_pinned)
       .sort((a, b) => b.trending_score - a.trending_score)
-      .slice(0, 1);
+      .slice(0, 5);
   }, [activeLiveStreams, streamingVideos]);
 
   const currentHero = heroCandidates[heroIndex] || heroCandidates[0] || null;
@@ -947,14 +938,6 @@ export default function App() {
       setHeroIndex(0);
     }
   }, [heroCandidates.length, heroIndex]);
-
-  useEffect(() => {
-    if (heroPaused || heroCandidates.length <= 1) return;
-    const timer = window.setInterval(() => {
-      setHeroIndex((prev) => (prev + 1) % heroCandidates.length);
-    }, 10000);
-    return () => window.clearInterval(timer);
-  }, [heroPaused, heroCandidates.length]);
 
   // ==========================================================================
   // DEDUPLICATED HOMEPAGE COLLECTIONS ALIGNED TO THE 8 APPROVED MAIN CATEGORIES
